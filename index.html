@@ -19,7 +19,7 @@ button.on{background:var(--on);color:var(--onink);border-color:var(--on)}
 #hint{position:absolute;left:12px;bottom:10px;color:var(--mute);font-size:12px;pointer-events:none}
 </style></head><body>
 <div id="bar">
- <div class="g" id="fl"><button data-f="G" class="on">Ground</button><button data-f="F">First</button><button data-f="S">Second</button><button data-f="T">Third (roof)</button><button data-f="A">All floors</button></div>
+ <div class="g" id="fl"><button data-f="G" class="on">Ground</button><button data-f="F">First</button><button data-f="S">Second</button><button data-f="T">Third (roof)</button><button data-f="X">Exterior</button><button data-f="A">All floors</button></div>
  <div class="g"><button id="cut" class="on">Cutaway walls</button><button id="lab" class="on">Labels</button><button id="topv">Top view</button><button id="iso">3D view</button></div>
 </div>
 <div id="info">Loading 3D view…</div>
@@ -38,7 +38,7 @@ button.on{background:var(--on);color:var(--onink);border-color:var(--on)}
 <script>
 const stage=document.getElementById('stage'),info=document.getElementById('info'),cutB=document.getElementById('cut'),labB=document.getElementById('lab'),topB=document.getElementById('topv'),isoB=document.getElementById('iso');
 const state={floor:'G',cut:true,labels:true};
-const INFO={G:"Ground floor: Bedroom-1, toilet, living, dining, kitchen, utility, lift and stair core, parking",F:"First floor: Master bedroom-1 with walk-in wardrobe, balcony, family living, kids room with dress room, two toilets, front balcony",S:"Second floor: Master bedroom-4, gym/library, toilet, open terrace, steel stair up to the roof",T:"Third floor (roof): roof terrace over the bedroom and gym, reached by the steel stair from the second-floor terrace",A:"All floors, pulled apart so each can be seen"};
+const INFO={G:"Ground floor: Bedroom-1, toilet, living, dining, kitchen, utility, lift and stair core, parking",F:"First floor: Master bedroom-1 with walk-in wardrobe, balcony, family living, kids room with dress room, two toilets, front balcony",S:"Second floor: Master bedroom-4, gym/library, toilet, open terrace, steel stair up to the roof",T:"Third floor (roof): roof terrace over the bedroom and gym, reached by the steel stair from the second-floor terrace",X:"Exterior: front (east) elevation styled after the reference render, with timber soffit and side fins, a planter balcony, steel and glass",A:"All floors, pulled apart so each can be seen"};
 info.textContent='Step 2 of 3: 3D library loaded';if(typeof THREE==='undefined'){info.textContent='The 3D library did not load. Check your connection or try another browser.';throw new Error('three missing')}
 window.addEventListener('error',e=>{info.textContent='Error: '+e.message});
 const scene=new THREE.Scene();
@@ -69,7 +69,7 @@ function B(x,y,w,d,h,y0,c,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h
 const S=(x,y,w,d)=>B(x,y,w,d,.5,-.5,0xd8d3c7,{e:1});
 const SH=()=>{S(3,3,29,16.9);S(3,19.9,16.5,9.1);S(31.75,19.9,.25,9.1);S(19.5,28.75,12.5,.25)};
 function W(x1,y1,x2,y2,g=[],o={}){const t=o.t||.5,h=o.h||WH,H=y1===y2,a=H?x1:y1,b=H?x2:y2;let c=a-t/2;
- const s=(p,q,z,k)=>{if(q-p>.01&&k>0)H?B(p,y1-t/2,q-p,t,k,z,0xf4f1ea,{e:1}):B(x1-t/2,p,t,q-p,k,z,0xf4f1ea,{e:1})};
+ const s=(p,q,z,k)=>{if(q-p>.01&&k>0)H?B(p,y1-t/2,q-p,t,k,z,(o.c||0xf4f1ea),{e:1}):B(x1-t/2,p,t,q-p,k,z,(o.c||0xf4f1ea),{e:1})};
  g.sort((p,q)=>p[0]-q[0]).forEach(([p,q,k])=>{s(c,p,0,h);c=q;if(k==='w'){s(p,q,0,Math.min(3,h));if(h>7.2)s(p,q,7,h-7);pane(H,H?y1:x1,p,q,3,4)}else if(h>7.2)s(p,q,7,h-7)});s(c,b+t/2,0,h)}
 const bed=(x,y)=>{B(x,y,5.5,6.5,1.3,0,0x7b5f48);B(x+.1,y+.4,5.3,6.1,.6,1.3,0xb9c6dc);B(x+.4,y+.3,1.9,1.1,.4,1.9,0xffffff,{n:1});B(x+3.2,y+.3,1.9,1.1,.4,1.9,0xffffff,{n:1})};
 const sofa=(x,y,w,d,k)=>{B(x,y,w,d,1.4,0,0x6c7a8c);const t=.7;k=='n'?B(x,y,w,t,2.6,0,0x56657a):k=='s'?B(x,y+d-t,w,t,2.6,0,0x56657a):k=='e'?B(x+w-t,y,t,d,2.6,0,0x56657a):B(x,y,t,d,2.6,0,0x56657a)};
@@ -161,15 +161,44 @@ function srail(x1,y1,x2,y2,g,h){const c=0x7d8794,H=y1===y2,a=H?x1:y1,b=H?x2:y2,V
  post=u=>H?B(u-.04,y1-.04,.08,.08,h,0,c,{n:1}):B(x1-.04,u-.04,.08,.08,h,0,c,{n:1});
  let s=a;const segs=[];g.slice().sort((p,q)=>p[0]-q[0]).forEach(([p,q])=>{if(p>s)segs.push([s,p]);s=q});if(b>s)segs.push([s,b]);
  segs.forEach(([u1,u2])=>{const n=Math.max(1,Math.round((u2-u1)/4)),st=(u2-u1)/n;for(let i=0;i<=n;i++)post(u1+i*st);[h,.3].forEach(z=>bar(u1,u2,z,z===h?.06:.04));const n2=Math.max(1,Math.floor((u2-u1)/.38)),hb=h-.36,im=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,hb,.045),mat(c),n2),M=new THREE.Matrix4();for(let i=0;i<n2;i++){const u=u1+(i+.5)*(u2-u1)/n2;M.setPosition(H?u-17.5:x1-17.5,.33+hb/2,H?y1-22.5:u-22.5);im.setMatrixAt(i,M)}im.castShadow=!MOB;cur.add(im)})}
+function Ex(){const w0=WH;WH=9.5;const wl=0xcdc3b3,dk=0x3a3f47,wd=0xb98350,o={c:wl},rl={h:3.2,t:.3,c:dk},U=new THREE.BoxGeometry(1,1,1),rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)},
+ inst=(list,col,cols)=>{const im=new THREE.InstancedMesh(U,mat(cols?0xffffff:col),list.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3(),c=new THREE.Color();list.forEach((a,i)=>{p.set(a[0]-17.5,a[2],a[1]-22.5);s.set(a[3],a[5],a[4]);M.compose(p,q,s);im.setMatrixAt(i,M);if(cols)im.setColorAt(i,c.set(cols[i]))});cur.add(im)},
+ SL=(x,y,w,d)=>B(x,y,w,d,.5,-.5,dk,{e:1}),gl=0x8f877a,carX=(x,y,col)=>{B(x,y,6,14,1.9,.5,col);B(x+.5,y+3.5,5,7,1.4,2.4,0x2c333b)};
+ B(0,0,35,46,.12,-.62,0x9a9c9f,{n:1});
+ sub(0,()=>{B(3,3,29,26,.5,-.5,0xd8d3c7,{e:1});B(3,29,11.7,15.5,.5,-.5,0xd8d3c7,{e:1});B(3,41.25,11.7,3.5,.5,9.5,0xd8d3c7,{e:1});B(14.7,29,19.8,15.5,.25,-.25,0xbcbab2,{n:1});
+ W(3,3,32,3,[[6.9,11.9,'w'],[21.5,26.6,'w']],o);W(3,3,3,29,[[15,18.2,'w'],[20,27.5,'w']],o);W(32,3,32,29,[],o);W(14.7,29,32,29,[[15,18.5],[19.5,31.75]],o);glass(19.5,31.75,29);B(15,28.93,3.5,.14,7,0,wd,{e:1});B(17.9,28.8,.1,.1,3,3,dk,{n:1});
+ W(3,29,3,44.5,[[31.4,34.4,'w']],o);W(3,44.5,14.7,44.5,[],o);W(14.7,29,14.7,44.5,[],o);
+ inst([3,6,9].map(k=>[8.85,44.78,k*.8+.4,11.5,.04,.05]).concat([[7,4.1],[10.9,4.1]].map(a=>[a[0],44.78,4.7,.05,.04,9.2])),gl)});
+ sub(10,()=>{SL(3,3,29,26);SL(3,29,31.2,12.5);SL(14.5,41.5,19.7,3.4);SL(32,3,1.5,10);
+ W(3,3,27.75,3,[[6.9,12,'w'],[21.5,26.5,'w']],o);W(27.75,3,33.5,3,[],rl);W(3,3,3,29,[[22.4,24.4,'w']],o);W(33.5,3,33.5,13,[],rl);W(32,13,32,29,[],o);
+ W(27.75,3,27.75,13,[[5,11.5]],o);pane(0,27.75,5,11.5,0,7);W(27.75,13,32,13,[],o);W(32,13,33.5,13,[],rl);
+ W(3,29,3,41.25,[[32.2,34.2,'w']],o);W(3,41.25,34.2,41.25,[[19.5,33.5]],o);pane(1,41.25,19.5,33.5,0,7);W(34.2,29,34.2,41.25,[[33.3,38.4,'w']],o);W(32,29,34.2,29,[],o);
+ W(3,44.9,14.5,44.9,[],rl);W(14.5,41.25,14.5,44.9,[],rl);W(34.2,41.25,34.2,44.9,[],rl);
+ B(14.5,43.7,19.7,1.2,1.8,0,0x6d7176,{e:1});B(14.4,44.7,19.8,.3,3,-1.2,dk,{e:1});B(14.5,29,19.7,15.9,.05,-.56,wd,{n:1});
+ inst(Array.from({length:40},(_,i)=>[14.7+i*.5,36.95,-.57,.04,15.9,.02]),0x7a5230);
+ for(const x of [17,22,27,32])for(const y of [32,37,42])B(x-.18,y-.18,.36,.36,.03,-.6,0,{m:new THREE.MeshBasicMaterial({color:0xffe9a8}),n:1});
+ inst(Array.from({length:150},(_,i)=>{const h=.9+rnd(i+3)*1.7,w=.4+rnd(i+5)*.7;return[14.8+rnd(i)*19,43.9+rnd(i+9)*.9,1.8+h/2,w,w,h]}),0,Array.from({length:150},(_,i)=>['#2f7d32','#3f9a3a','#2a6a2c','#4aa845'][i%4]));
+ inst(Array.from({length:80},(_,i)=>{const l=1.3+rnd(i+30)*2.4;return[14.6+rnd(i+20)*19.2,45,1-l/2,.1,.1,l]}),0x3c7a3a);
+ inst([3,6,9].map(k=>[8.85,41.55,k*.8+.4,11.5,.04,.05]).concat([[7,4.1],[10.9,4.1]].map(a=>[a[0],41.55,4.7,.05,.04,9.2])),gl)});
+ sub(20,()=>{SL(3,3,29,26);SL(3,29,31.5,15.7);
+ W(3,3,32,3,[[7,12.2,'w'],[17,21.9,'w'],[22.2,27.2,'w']],o);W(3,3,3,29,[[22.4,24.4,'w']],o);W(32,3,32,29,[],o);W(3,29,32,29,[[16.3,19.3]],o);B(16.3,28.93,3,.14,6.8,0,wd,{e:1});
+ pane(1,44.6,3.4,34,0,3.4);pane(0,3.4,29.5,44.5,0,3.4);steel2();
+ inst([3,6,9].map(k=>[17.5,29.28,k*.8+.4,29,.04,.05]).concat([[8.2,4.7],[13.4,4.7],[22,4.7],[27,4.7]].map(a=>[a[0],29.28,a[1],.05,.04,9.2])),gl)});
+ sub(30,()=>{SL(3,3,29,26);srail(3.12,3.12,31.88,3.12,[],3);srail(3.12,3.12,3.12,28.88,[],3);srail(31.88,3.12,31.88,28.88,[],3);srail(3.12,28.88,31.88,28.88,[[3.4,6.2]],3)});
+ B(16.5,29,15.5,2.6,.25,29.55,wd,{e:1});B(16.5,31.45,15.5,.15,.6,29.4,dk,{n:1});
+ B(2.5,41,.7,4.4,30,0,wd,{e:1});inst(Array.from({length:14},(_,i)=>[2.49,41.15+i*.3,15,.03,.05,30]),0x6b4626);
+ B(34.1,29.5,.7,15.4,20,10,wd,{e:1});inst(Array.from({length:51},(_,i)=>[34.09,29.6+i*.3,20,.03,.05,20]),0x6b4626);B(33.9,40.6,.7,1.4,9.5,0,dk,{e:1});
+ 
+ WH=w0}
 function sub(dy,f){const g=cur;cur=new THREE.Group();cur.position.y=dy;g.add(cur);f();cur=g}
 function Tx(){S(3,3,29,26);srail(3.12,3.12,31.88,3.12,[],3);srail(3.12,3.12,3.12,28.88,[],3);srail(31.88,3.12,31.88,28.88,[],3);srail(3.12,28.88,31.88,28.88,[[3.4,6.2]],3);L('Roof terrace',17.5,14,`about 754 sq ft`,8);dim(3.5,27.4,31.8,27.4,`29'0"`);dim(4.3,3.3,4.3,28.7,`26'0"`);
  if(!ALL)sub(-10,()=>{B(3,29,31.5,15.7,.5,-.5,0xd8d3c7,{e:1});[[3,29,3,44.7],[3,44.7,34.5,44.7],[34.5,29,34.5,44.7],[32,29,34.5,29]].forEach(a=>W(...a,[],{h:3.2,t:.3}));terDim();steel2()})}
 function clear(){for(const c of [...world.children]){c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});world.remove(c)}}
 function build(){clear();const f=state.floor,list=f==='A'?['G','F','S','T']:[f];WH=state.cut?3.6:9.6;ALL=f==='A';
- list.forEach((k,i)=>{cur=new THREE.Group();cur.position.y=f==='A'?i*27:0;world.add(cur);({G:G,F:F,S:Sx,T:Tx})[k]()});
+ list.forEach((k,i)=>{cur=new THREE.Group();cur.position.y=f==='A'?i*27:0;world.add(cur);({G:G,F:F,S:Sx,T:Tx,X:Ex})[k]()});
  info.textContent=INFO[f]}
-function view(top){const A=state.floor==='A';controls.target.set(0,A?40:(state.floor==='T'?-3:3),0);
- if(top)camera.position.set(0,A?220:95,.1);else A?camera.position.set(-75,125,130):camera.position.set(-36,46,60);controls.sync()}
+function view(top){const A=state.floor==='A';controls.target.set(0,A?40:(state.floor==='T'?-3:(state.floor==='X'?13:3)),0);
+ if(top)camera.position.set(0,A?220:95,.1);else A?camera.position.set(-75,125,130):state.floor==='X'?camera.position.set(-30,12,86):camera.position.set(-36,46,60);controls.sync()}
 function sync(){document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===state.floor));cutB.classList.toggle('on',state.cut);labB.classList.toggle('on',state.labels)}
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{state.floor=b.dataset.f;build();view();sync()});
 cutB.onclick=()=>{state.cut=!state.cut;build();sync()};
